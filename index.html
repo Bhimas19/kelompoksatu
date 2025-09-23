@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Siklus Air — Materi & Simulasi</title>
+
+    <!-- Font & p5.js -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <style>
+      :root {
+        --bg: #0b1020;
+        --card: #0f1730;
+        --line: #243258;
+        --acc: #54b1ff;
+        --acc2: #5eead4;
+        --txt: #e9f1ff;
+        --muted: #9fb4d3;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Poppins, system-ui;
+        background: var(--bg);
+        color: var(--txt);
+      }
+
+      /* NAVBAR */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: #0c1328e6;
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav .row {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 10px 16px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        font-weight: 700;
+      }
+      .brand span {
+        background: linear-gradient(90deg, var(--acc), var(--acc2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .links a {
+        color: #cfe4ff;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 6px 10px;
+        border: 1px solid #1e2c56;
+        border-radius: 10px;
+      }
+      .links a.active {
+        background: #132147;
+      }
+
+      header {
+        padding: 18px 16px 6px;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(22px, 4.5vw, 36px);
+        background: linear-gradient(90deg, var(--acc), var(--acc2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 10px auto 34px;
+        padding: 0 16px;
+        overflow: visible;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        overflow: visible;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .materi {
+        background: linear-gradient(180deg, #0f172a, #1e3a8a, #334155);
+        border-color: #1e293b;
+        color: #e2e8f0;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      }
+      .materi h2 {
+        font-size: 22px;
+        margin: 0 0 14px;
+        background: linear-gradient(90deg, #38bdf8, #3b82f6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .materi h3 {
+        font-size: 20px;
+        margin: 16px 0 6px;
+        background: linear-gradient(90deg, #60a5fa, #a5f3fc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .materi p,
+      .materi li {
+        color: #dbeafe;
+        line-height: 1.7;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: visible;
+        background: linear-gradient(180deg, #0f1730, #0c142a);
+      }
+      .canvas-holder {
+        position: relative;
+        width: 100%;
+        min-height: 640px;
+        border-bottom: 1px solid var(--line);
+        overflow: visible;
+      }
+      canvas {
+        display: block;
+      }
+      .panel,
+      .grid,
+      .wrap {
+        overflow: visible;
+      }
+
+      #uiBar {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 12px;
+        background: #0d1430aa;
+        backdrop-filter: blur(4px);
+      }
+      .left,
+      .right {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .btn,
+      .chip {
+        border: 1px solid var(--line);
+        background: #101a36;
+        color: var(--txt);
+        cursor: pointer;
+        border-radius: 12px;
+        padding: 9px 12px;
+        font-weight: 600;
+        transition: 0.15s;
+        user-select: none;
+      }
+      .btn:hover,
+      .chip:hover {
+        transform: translateY(-1px);
+        background: #14224a;
+      }
+      .chip {
+        font-size: 13px;
+        color: #cfe4ff;
+      }
+      .chip.active {
+        background: #1c2c66;
+        border-color: #3c87ff;
+        box-shadow: 0 0 0 2px #3c87ff22 inset;
+      }
+      .kbd {
+        border: 1px solid var(--line);
+        background: #102045;
+        border-radius: 8px;
+        padding: 2px 6px;
+        font-size: 12px;
+      }
+      .range {
+        accent-color: #58b3ff;
+      }
+
+      footer {
+        color: var(--muted);
+        text-align: center;
+        padding: 14px 8px 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="nav">
+      <div class="row">
+        <div class="brand"><span>Siklus Air • Materi & Simulasi</span></div>
+        <div class="links">
+          <a class="active" href="index.html">Materi</a>
+          <a href="evaluasi.html">Evaluasi</a>
+          <a href="biodata.html">Biodata Developer</a>
+        </div>
+      </div>
+    </nav>
+
+    <header>
+      <h1>Materi dan Simulasi Interaktif</h1>
+      <div style="color: #cfe0ff; opacity: 0.9">
+        Evaporasi • Kondensasi • Presipitasi • Kumpulan/Runoff
+      </div>
+    </header>
+
+    <main class="wrap grid">
+      <!-- TUJUAN PEMBELAJARAN -->
+      <section class="card materi">
+        <h2>🎯 Tujuan Pembelajaran</h2>
+        <ul>
+          <li>Mengenali tahapan siklus air.</li>
+          <li>Melihat pengaruh intensitas matahari terhadap evaporasi.</li>
+          <li>Membedakan uap, awan, hujan, dan aliran permukaan.</li>
+        </ul>
+      </section>
+
+      <!-- MATERI SIKLUS AIR -->
+      <section class="card materi">
+        <h2>🌊 Materi Siklus Air</h2>
+        <p>
+          Siklus hidrologi atau siklus air adalah proses perputaran air di Bumi
+          yang berlangsung secara terus-menerus. Air berpindah dari permukaan
+          bumi ke atmosfer dan kembali lagi ke bumi melalui berbagai proses
+          alami yang dipengaruhi oleh matahari sebagai sumber energi utama.
+        </p>
+        <p>
+          Terdapat empat tahapan utama dalam proses siklus air, yakni sebagai
+          berikut:
+        </p>
+        <ol>
+          <li>
+            <b>Evaporasi (Penguapan)</b><br />
+            Panas matahari membuat air dari laut, sungai, danau, atau tanah
+            menguap menjadi uap air.
+          </li>
+          <li>
+            <b>Kondensasi (Pengembunan)</b><br />
+            Uap air mendingin di atmosfer, lalu berubah menjadi titik-titik air
+            yang berkumpul membentuk awan.
+          </li>
+          <li>
+            <b>Presipitasi (Hujan, Salju, Es)</b><br />
+            Titik air di awan semakin berat dan jatuh ke bumi sebagai hujan,
+            salju, atau hujan es.
+          </li>
+          <li>
+            <b>Pengumpulan/Runoff</b><br />
+            Air hujan mengalir di permukaan tanah menuju sungai, danau, atau laut
+            atau meresap ke tanah untuk menjadi air tanah, lalu kembali ke laut
+            dan proses dimulai lagi.
+          </li>
+        </ol>
+        <h3>Pentingnya Siklus Air dalam Kehidupan</h3>
+        <ul>
+          <li>Menyediakan air bersih untuk makhluk hidup.</li>
+          <li>Mengatur iklim dan cuaca di bumi.</li>
+          <li>Menjaga keseimbangan air tanah dan sumber daya air.</li>
+        </ul>
+        <h3>Ancaman terhadap Siklus Air</h3>
+        <p>
+          Meski siklus air adalah proses alami yang berlangsung secara
+          terus-menerus, kegiatan manusia bisa mengganggu keseimbangan ini.
+          Deforestasi, urbanisasi, dan perubahan iklim dapat mengganggu
+          infiltrasi air dan meningkatkan aliran permukaan yang berlebihan,
+          menyebabkan banjir. Polusi air dan udara juga dapat mempengaruhi
+          kualitas air yang dihasilkan dari siklus ini. Oleh karena itu, menjaga
+          kelestarian alam dan sumber daya air adalah tanggung jawab kita bersama
+          agar siklus air dapat terus berjalan secara alami dan mendukung
+          kehidupan di Bumi.
+        </p>
+        <p>
+          Siklus air merupakan proses yang sangat kompleks dan penting dalam
+          menjaga ketersediaan air di Bumi. Setiap tahap, mulai dari evaporasi
+          hingga pengembalian air ke lautan, memiliki peran vital dalam menjaga
+          keseimbangan ekosistem dan mendukung kehidupan. Dengan memahami proses
+          ini, kita bisa lebih menghargai pentingnya air dan peranannya dalam
+          kehidupan sehari-hari, serta berkontribusi dalam upaya melestarikan
+          sumber daya air demi generasi mendatang. Mari kita jaga alam agar air
+          tetap mengalir bagi semua makhluk hidup.
+        </p>
+      </section>
+
+      <!-- SIMULASI -->
+      <section class="panel">
+        <div class="canvas-holder">
+          <div id="uiBar">
+            <div class="left">
+              <button class="btn" id="btnPrev" title="Tahap sebelumnya (←)">
+                ◀
+              </button>
+              <div id="stageChips"></div>
+              <button class="btn" id="btnNext" title="Tahap berikutnya (→)">
+                ▶
+              </button>
+            </div>
+            <div class="right">
+              <button class="btn" id="btnPlay">
+                ⏯ Play/Pause <span class="kbd">Spasi</span>
+              </button>
+              <button class="btn" id="btnSpawn">＋ Partikel</button>
+              <button class="btn" id="btnReset">↺ Reset</button>
+              <label style="display: flex; gap: 8px; align-items: center">
+                Intensitas Matahari
+                <input
+                  type="range"
+                  id="sunSlider"
+                  class="range"
+                  min="0"
+                  max="100"
+                  value="60"
+                />
+              </label>
+              <button class="btn" id="btnInfo">ℹ Tampilkan Info</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border-radius: 0 0 16px 16px">
+          <b>Kontrol:</b> <span class="kbd">Spasi</span> Play/Pause •
+          <span class="kbd">←/→</span> ganti tahap • <b>＋ Partikel</b> menambah
+          uap dari permukaan • <b>↺ Reset</b> mulai dari awal • tombol
+          <b>ℹ</b> menampilkan info bertanda panah (4 detik).
+        </div>
+      </section>
+    </main>
+
+    <footer>© 2025 • Media Pembelajaran Kelompok 1</footer>
+
+    <!-- script animasi asli -->
+    <script src="sketch.js"></script>
+  </body>
+</html>
