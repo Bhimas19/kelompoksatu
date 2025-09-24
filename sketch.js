@@ -1,12 +1,3 @@
-/*  Siklus Air — p5.js (no-pause transition + glossy water + runoff merge)
-    - Evaporasi: partikel uap naik lebih lambat; auto-spawn lambat & MAKS 3x per masuk stage
-                 partikel yang mencapai awan DISERAP (tidak respawn tanpa batas)
-    - Kondensasi: TIDAK respawn; awan membesar; partikel tetap bergerak (tanpa pause/teleport)
-    - Presipitasi: awan menurunkan hujan ∝ mass; mass berkurang
-    - Kumpulan/Runoff: partikel menyatu ke air (fade, tenggelam halus), TANPA respawn
-    - Air: gradasi biru + permukaan glossy (dua garis) + garis kedalaman
-    - Info: callout 4 detik
-*/
 let STAGES = ["Evaporasi", "Kondensasi", "Presipitasi", "Kumpulan"];
 let currentStage = 0,
   playing = true;
