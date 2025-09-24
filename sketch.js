@@ -13,20 +13,19 @@ let sun,
 let calloutFrames = 0,
   calloutMax = 240;
 
-// Awan tambahan saat kondensasi (sekali per reset)
+// Awan tambahan saat kondensasi
 let condensationCloudsAdded = false;
 const MAX_TOTAL_CLOUDS = 6;
 
-// Debounce ganti stage (hindari double-trigger)
 let lastStageSwitchAt = 0;
 const STAGE_SWITCH_COOLDOWN_MS = 150;
 
-/* ====== Evaporasi: kontrol auto-spawn lambat & dibatasi 3x ====== */
-let evapAutoSpawns = 0; // sudah berapa batch auto-spawn
-let evapLastSpawnAt = -1e9; // frame terakhir auto-spawn
-const EVAP_MAX_AUTO_SPAWNS = 3; // MAKS 3x
-const EVAP_SPAWN_COOLDOWN_FR = 180; // jeda antar batch (≈3 detik @60fps)
-const EVAP_BATCH_SIZE = 18; // jumlah partikel tiap batch auto-spawn
+/* ====== Evaporasi ====== */
+let evapAutoSpawns = 0; 
+let evapLastSpawnAt = -1e9; 
+const EVAP_MAX_AUTO_SPAWNS = 3; 
+const EVAP_SPAWN_COOLDOWN_FR = 180; 
+const EVAP_BATCH_SIZE = 18; 
 
 function setup() {
   const holder = document.querySelector(".canvas-holder");
@@ -45,7 +44,6 @@ function setup() {
     clouds.push(new Cloud(cx, cy, 95 + random(6)));
   }
 
-  // seed awal separuh dari sebelumnya agar efek auto-spawn terasa
   spawnParticles(40);
 
   ui = new UI();
@@ -66,7 +64,7 @@ function draw() {
   sun.update(playing ? 0.01 + sunIntensity * 0.02 : 0);
   sun.display(sunIntensity);
 
-  // Tambah awan saat Kondensasi (sekali)
+  // Tambah awan saat Kondensasi
   if (currentStage === 1 && !condensationCloudsAdded) {
     addCondensationClouds();
     condensationCloudsAdded = true;
@@ -77,7 +75,7 @@ function draw() {
     c.update(playing ? 0.18 : 0);
   }
 
-  // ===== Evaporasi: auto-spawn batch lambat & dibatasi 3x =====
+  // ===== Evaporasi=====
   if (playing && currentStage === 0 && evapAutoSpawns < EVAP_MAX_AUTO_SPAWNS) {
     if (frameCount - evapLastSpawnAt >= EVAP_SPAWN_COOLDOWN_FR) {
       spawnParticles(EVAP_BATCH_SIZE);
@@ -86,13 +84,12 @@ function draw() {
     }
   }
 
-  // UPDATE partikel
   for (let i = particles.length - 1; i >= 0; i--) {
     particles[i].update();
     if (particles[i].dead) particles.splice(i, 1);
   }
 
-  // Presipitasi → hujan
+  // hujan
   if (currentStage === 2 && playing) {
     for (const c of clouds) {
       const rate = map(c.mass, 0, c.massMax, 0, 0.8);
@@ -105,7 +102,6 @@ function draw() {
 
   for (const r of raindrops) r.update();
 
-  // Gambar awan → partikel → hujan → riak → air
   for (const c of clouds) {
     c.applySwelling();
     c.display();
@@ -167,7 +163,7 @@ function drawLake() {
   stroke(25, 32, 58);
   line(0, height - 1, width, height - 1);
 
-  // permukaan glossy (dua garis)
+  // permukaan glossy
   const amp = 10,
     freq = TWO_PI / (width * 0.75),
     phase = frameCount * 0.02;
@@ -487,7 +483,6 @@ function setStage(i) {
   lastStageSwitchAt = performance.now();
   ui && ui.updateStageChips();
 
-  // Reset kuota auto-spawn setiap kali MASUK Evaporasi
   if (i === 0) {
     evapAutoSpawns = 0;
     evapLastSpawnAt = -1e9;
@@ -558,7 +553,7 @@ function resetSimulation() {
   ripples = [];
   condensationCloudsAdded = false;
 
-  // reset awan ke tiga awal
+  // reset
   clouds = [];
   for (let i = 0; i < 3; i++) {
     const cx = width * 0.38 + i * 180;
@@ -566,7 +561,6 @@ function resetSimulation() {
     clouds.push(new Cloud(cx, cy, 95 + random(6)));
   }
 
-  // reset kuota auto-spawn Evaporasi
   evapAutoSpawns = 0;
   evapLastSpawnAt = -1e9;
 
@@ -574,11 +568,11 @@ function resetSimulation() {
   setStage(0);
 }
 
-/* ========== Kondensasi: tambah awan (2–3) ========== */
+/* ========== Kondensasi ========== */
 function addCondensationClouds() {
   const canAdd = max(0, MAX_TOTAL_CLOUDS - clouds.length);
   if (canAdd <= 0) return;
-  const addN = constrain(floor(random(2, 4)), 1, canAdd); // 2..3, hormati batas
+  const addN = constrain(floor(random(2, 4)), 1, canAdd); 
   for (let i = 0; i < addN; i++) {
     const spread = width * 0.7;
     const cx = width * 0.15 + random(spread);
